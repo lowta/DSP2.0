@@ -1,11 +1,13 @@
+import { readWithRetry } from './readWithRetry.js';
 import { decryptContacts } from './contactCrypto.js';
 export async function loadContacts({url,token,storage=localStorage,fetcher=fetch,allowCache=true}) {
   const cacheKey=`dsp2:encrypted-contacts:${url}`;
   let envelope;
   try {
-    const response=await fetcher(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
-    if(!response.ok) throw Error(`HTTP ${response.status}`);
-    const raw=await response.text();
+    const raw=await readWithRetry(url,{cache:'no-store'},{fetcher,timeoutMs:12000,read:async response=>{
+      if(!response.ok) throw Error(`HTTP ${response.status}`);
+      return response.text();
+    }});
     if(raw.length>20000000) throw Error('Archivo demasiado grande.');
     envelope=JSON.parse(raw);
   } catch(error) {

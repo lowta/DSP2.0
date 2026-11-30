@@ -208,12 +208,12 @@ async function handleSearch(event) {
       response.warnings.length ? 'warning' : 'success',
       `${unique.length.toLocaleString('es-ES')} resultados: ${unique.filter(row => row.Source === 'API').length} de API y ${unique.filter(row => row.Source === 'Local').length} locales. ${response.warnings.join(' ')}`,
     );
-    setEmptyState(unique.length === 0, 'Sin resultados', response.warnings.join(' ') || 'Probá con otro nombre.');
+    setEmptyState(unique.length === 0, response.warnings.length ? 'Búsqueda incompleta' : 'Sin resultados', response.warnings.join(' ') || 'Probá con otro nombre.');
   } catch (error) {
     if (generation !== searchGeneration || error.name === 'AbortError') return;
     resetRows();
     setStatus(elements.status, 'error', error.message || 'Ocurrio un error consultando la API.');
-    setEmptyState(true, 'No se pudo completar la busqueda', 'Revisa el token, la conexion o usa un gateway si el navegador bloquea CORS.');
+    setEmptyState(true, 'No se pudo completar la busqueda', 'Revisá el aviso y volvé a intentar la búsqueda.');
   } finally {
     if (generation === searchGeneration) setLoading(elements.searchButton, false);
   }
